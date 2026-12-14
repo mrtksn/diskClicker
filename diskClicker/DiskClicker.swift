@@ -135,7 +135,14 @@ final class DiskClicker: ObservableObject {
         } else {
             player.start()
         }
-        errorMessage = player.lastError
+        // Settings change from slider bindings while SwiftUI is updating the
+        // view, so publish the error on the next run loop turn, not during it.
+        let error = player.lastError
+        if error != errorMessage {
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated { self?.errorMessage = error }
+            }
+        }
     }
 
     /// Plays a single click so the volume can be judged while adjusting it.
