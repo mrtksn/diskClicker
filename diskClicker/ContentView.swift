@@ -10,6 +10,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var clicker: DiskClicker
+    @ObservedObject private var processes = ProcessActivityMonitor.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -37,6 +38,7 @@ struct ContentView: View {
 
             Divider()
             activity
+            culprits
 
             if let error = clicker.errorMessage {
                 Text(error)
@@ -54,8 +56,14 @@ struct ContentView: View {
         }
         .padding(16)
         .frame(width: 320)
-        .onAppear { clicker.isPanelVisible = true }
-        .onDisappear { clicker.isPanelVisible = false }
+        .onAppear {
+            clicker.isPanelVisible = true
+            processes.start()
+        }
+        .onDisappear {
+            clicker.isPanelVisible = false
+            processes.stop()
+        }
     }
 
     private var header: some View {
@@ -128,6 +136,52 @@ struct ContentView: View {
         }
     }
 
+    /// Which apps are writing. The direct download build lists them; the App
+    /// Store build is sandboxed and can't see other processes, so it points to
+    /// Activity Monitor.
+    @ViewBuilder
+    private var culprits: some View {
+        if ProcessActivity.isAvailable {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("Writing now")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    activityMonitorButton
+                }
+                if processes.isWarmingUp {
+                    Text("Measuring…")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                } else if processes.topWriters.isEmpty {
+                    Text("Nothing is writing much.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(processes.topWriters) { writer in
+                        WriterRow(writer: writer)
+                    }
+                }
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline) {
+                Text("To see which app is busy, sort Activity Monitor's Disk tab by Bytes Written.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                activityMonitorButton
+            }
+        }
+    }
+
+    private var activityMonitorButton: some View {
+        Button("Activity Monitor") { ProcessActivity.openActivityMonitor() }
+            .controlSize(.small)
+            .help("Open Activity Monitor. Its Disk tab shows every process, including system ones.")
+    }
+
     /// Threshold slider moves in powers of two: 0.25, 0.5, 1 … 64 MB/s.
     private var thresholdExponent: Binding<Double> {
         Binding(
@@ -136,6 +190,37 @@ struct ContentView: View {
         )
     }
 
+}
+
+struct WriterRow: View {
+    let writer: ProcessWriter
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let icon = writer.icon {
+                Image(nsImage: icon)
+                    .resizable()
+                    .frame(width: 16, height: 16)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(writer.name)
+                    .lineLimit(1)
+                if !writer.detail.isEmpty {
+                    Text(writer.detail)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+            Spacer(minLength: 8)
+            Text(formatRate(writer.writeRate))
+                .monospacedDigit()
+                .foregroundStyle(.orange)
+        }
+        .font(.callout)
+        .help("Reading \(formatRate(writer.readRate)), writing \(formatRate(writer.writeRate))")
+    }
 }
 
 /// Opt-in launch at login through the system's login items.

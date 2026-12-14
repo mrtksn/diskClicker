@@ -20,7 +20,12 @@ Disk Clicker is a macOS menu-bar app that makes your SSD click like an old hard 
 In Auto mode that's normal while your disk is idle. Default settings react only to sustained activity above 32 MB/s. To check that sound works, switch to **Always**, or lower the "Starts after sustained I/O" slider. Also check the volume slider in the panel and your Mac's output volume.
 
 **It clicks and I don't know why.**
-Something is reading or writing a lot. Open **Activity Monitor**, choose the **Disk** tab and sort by **Bytes Written** (or **Bytes Read**) to find the process.
+Something is reading or writing a lot. Open the panel:
+- In the **direct download** version, "Writing now" lists the apps writing the most right now.
+- In the **Mac App Store** version, click **Activity Monitor**, choose its **Disk** tab and sort by **Bytes Written** (or **Bytes Read**).
+
+**Why doesn't the App Store version list the apps itself?**
+Apple requires App Store apps to run in a sandbox that can't see other processes. The direct download version from [GitHub](https://github.com/mrtksn/diskClicker) runs outside the sandbox and can.
 
 **It clicks too often.**
 Raise the "Starts after sustained I/O" threshold, or lengthen "Reaches full volume after" so it stays quiet longer.
