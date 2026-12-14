@@ -9,9 +9,15 @@ import SwiftUI
 
 @main
 struct diskClickerApp: App {
+    @StateObject private var clicker = DiskClicker()
+
     var body: some Scene {
-        WindowGroup {
+        MenuBarExtra {
             ContentView()
+                .environmentObject(clicker)
+        } label: {
+            Image(systemName: clicker.isClicking ? "internaldrive.fill" : "internaldrive")
         }
+        .menuBarExtraStyle(.window)
     }
 }

@@ -5,20 +5,195 @@
 //  Created by Mertol on 25/12/24.
 //
 
+import ServiceManagement
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject private var clicker: DiskClicker
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        VStack(alignment: .leading, spacing: 14) {
+            header
+
+            Picker("Mode", selection: $clicker.mode) {
+                ForEach(ClickMode.allCases) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            Text(clicker.mode.explanation)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if clicker.mode != .silent {
+                volumeControl
+            }
+            if clicker.mode == .auto {
+                autoControls
+            }
+
+            Divider()
+            activity
+
+            if let error = clicker.errorMessage {
+                Text(error)
+                    .font(.callout)
+                    .foregroundStyle(.red)
+            }
+
+            Divider()
+            HStack {
+                Toggle("Launch at login", isOn: $launchAtLogin)
+                    .toggleStyle(.checkbox)
+                    .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
+                Spacer()
+                Button("Quit") { NSApplication.shared.terminate(nil) }
+                    .keyboardShortcut("q")
+            }
         }
-        .padding()
+        .padding(16)
+        .frame(width: 320)
+        .onAppear { clicker.isPanelVisible = true }
+        .onDisappear { clicker.isPanelVisible = false }
     }
+
+    private var header: some View {
+        HStack {
+            Text("Disk Clicker")
+                .font(.headline)
+            Spacer()
+            Circle()
+                .fill(clicker.isClicking ? Color.green : Color.secondary.opacity(0.3))
+                .frame(width: 8, height: 8)
+                .help("Lights up while clicking")
+        }
+    }
+
+    private var volumeControl: some View {
+        HStack {
+            Image(systemName: "speaker.fill")
+                .foregroundStyle(.secondary)
+            Slider(value: $clicker.volume, in: 0...1) { editing in
+                if !editing { clicker.previewClick() }
+            }
+            Image(systemName: "speaker.wave.3.fill")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var autoControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Starts after sustained I/O above \(formatThreshold(clicker.autoThresholdMBps))")
+                    .font(.caption)
+                Slider(value: thresholdExponent, in: -2...6, step: 1)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Reaches full volume after \(Int(clicker.rampUpSeconds.rounded())) s")
+                    .font(.caption)
+                Slider(value: $clicker.rampUpSeconds, in: 2...60)
+            }
+            HStack(spacing: 8) {
+                Text(clicker.sustained ? "Ramping" : "Idle")
+                    .font(.caption)
+                    .foregroundStyle(clicker.sustained ? .primary : .secondary)
+                    .frame(width: 52, alignment: .leading)
+                ProgressView(value: clicker.autoLevel)
+                    .progressViewStyle(.linear)
+                    .animation(.linear(duration: 0.25), value: clicker.autoLevel)
+            }
+        }
+    }
+
+    private var activity: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Label(formatRate(clicker.readRate), systemImage: "arrow.down.circle")
+                    .foregroundStyle(.blue)
+                Spacer()
+                Label(formatRate(clicker.writeRate), systemImage: "arrow.up.circle")
+                    .foregroundStyle(.orange)
+            }
+            .font(.callout.monospacedDigit())
+            ActivityGraph(points: clicker.history, capacity: DiskClicker.historyLength)
+                .frame(height: 60)
+        }
+    }
+
+    /// Threshold slider moves in powers of two: 0.25, 0.5, 1 … 64 MB/s.
+    private var thresholdExponent: Binding<Double> {
+        Binding(
+            get: { log2(clicker.autoThresholdMBps) },
+            set: { clicker.autoThresholdMBps = pow(2, $0) }
+        )
+    }
+
+    private func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
+    }
+}
+
+struct ActivityGraph: View {
+    let points: [ActivityPoint]
+    let capacity: Int
+
+    var body: some View {
+        GeometryReader { geo in
+            let peak = max(points.map { max($0.read, $0.write) }.max() ?? 0, 512 * 1024)
+            let step = geo.size.width / CGFloat(max(capacity - 1, 1))
+            let offset = CGFloat(capacity - points.count) * step
+
+            ZStack {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.secondary.opacity(0.08))
+                line(\.write, peak: peak, step: step, offset: offset, size: geo.size)
+                    .stroke(Color.orange, lineWidth: 1.5)
+                line(\.read, peak: peak, step: step, offset: offset, size: geo.size)
+                    .stroke(Color.blue, lineWidth: 1.5)
+            }
+        }
+    }
+
+    private func line(_ key: KeyPath<ActivityPoint, Double>, peak: Double, step: CGFloat,
+                      offset: CGFloat, size: CGSize) -> Path {
+        Path { path in
+            for (index, point) in points.enumerated() {
+                let x = offset + CGFloat(index) * step
+                let y = size.height - 2 - CGFloat(point[keyPath: key] / peak) * (size.height - 4)
+                if index == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
+            }
+        }
+    }
+}
+
+private let rateFormatter: ByteCountFormatter = {
+    let formatter = ByteCountFormatter()
+    formatter.countStyle = .binary
+    formatter.allowsNonnumericFormatting = false // "0 KB", not "Zero KB"
+    return formatter
+}()
+
+private func formatRate(_ bytesPerSecond: Double) -> String {
+    rateFormatter.string(fromByteCount: Int64(bytesPerSecond)) + "/s"
+}
+
+private func formatThreshold(_ mbps: Double) -> String {
+    mbps < 1 ? "\(Int(mbps * 1024)) KB/s" : "\(Int(mbps)) MB/s"
 }
 
 #Preview {
     ContentView()
+        .environmentObject(DiskClicker())
 }
