@@ -125,7 +125,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Label(formatRate(clicker.readRate), systemImage: "arrow.down.circle")
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(.green)
                 Spacer()
                 Label(formatRate(clicker.writeRate), systemImage: "arrow.up.circle")
                     .foregroundStyle(.orange)
@@ -214,7 +214,7 @@ struct ProcessUsageRow: View {
                 Text("↑ " + formatBytes(usage.bytesWritten))
                     .foregroundStyle(.orange)
                 Text("↓ " + formatBytes(usage.bytesRead))
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(.green)
                     .font(.caption)
             }
             .monospacedDigit()
@@ -261,7 +261,7 @@ struct ActivityGraph: View {
                 line(\.write, peak: peak, step: step, offset: offset, size: geo.size)
                     .stroke(Color.orange, lineWidth: 1.5)
                 line(\.read, peak: peak, step: step, offset: offset, size: geo.size)
-                    .stroke(Color.blue, lineWidth: 1.5)
+                    .stroke(Color.green, lineWidth: 1.5)
             }
         }
     }
