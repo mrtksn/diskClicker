@@ -211,12 +211,16 @@ struct ProcessUsageRow: View {
                 }
             }
             Spacer(minLength: 8)
+            // The list is ordered by this total; the split is underneath.
             VStack(alignment: .trailing, spacing: 0) {
-                Text("↓ " + formatBytes(usage.bytesWritten))
-                    .foregroundStyle(.orange)
-                Text("↑ " + formatBytes(usage.bytesRead))
-                    .foregroundStyle(.green)
-                    .font(.caption)
+                Text(formatBytes(usage.total))
+                HStack(spacing: 6) {
+                    Text("↑ " + formatBytes(usage.bytesRead))
+                        .foregroundStyle(.green)
+                    Text("↓ " + formatBytes(usage.bytesWritten))
+                        .foregroundStyle(.orange)
+                }
+                .font(.caption)
             }
             .monospacedDigit()
         }
