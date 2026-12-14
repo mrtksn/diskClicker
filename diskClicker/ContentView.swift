@@ -10,7 +10,6 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var clicker: DiskClicker
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -47,9 +46,7 @@ struct ContentView: View {
 
             Divider()
             HStack {
-                Toggle("Launch at login", isOn: $launchAtLogin)
-                    .toggleStyle(.checkbox)
-                    .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
+                LaunchAtLoginToggle()
                 Spacer()
                 Button("Quit") { NSApplication.shared.terminate(nil) }
                     .keyboardShortcut("q")
@@ -65,11 +62,18 @@ struct ContentView: View {
         HStack {
             Text("Disk Clicker")
                 .font(.headline)
-            Spacer()
             Circle()
                 .fill(clicker.isClicking ? Color.green : Color.secondary.opacity(0.3))
                 .frame(width: 8, height: 8)
                 .help("Lights up while clicking")
+            Spacer()
+            Button {
+                WelcomeWindow.show()
+            } label: {
+                Image(systemName: "questionmark.circle")
+            }
+            .buttonStyle(.borderless)
+            .help("How Disk Clicker works")
         }
     }
 
@@ -132,16 +136,26 @@ struct ContentView: View {
         )
     }
 
-    private func setLaunchAtLogin(_ enabled: Bool) {
-        do {
-            if enabled {
-                try SMAppService.mainApp.register()
-            } else {
-                try SMAppService.mainApp.unregister()
+}
+
+/// Opt-in launch at login through the system's login items.
+struct LaunchAtLoginToggle: View {
+    @State private var isOn = SMAppService.mainApp.status == .enabled
+
+    var body: some View {
+        Toggle("Launch at login", isOn: $isOn)
+            .toggleStyle(.checkbox)
+            .onChange(of: isOn) { _, enabled in
+                do {
+                    if enabled {
+                        try SMAppService.mainApp.register()
+                    } else {
+                        try SMAppService.mainApp.unregister()
+                    }
+                } catch {
+                    isOn = SMAppService.mainApp.status == .enabled
+                }
             }
-        } catch {
-            launchAtLogin = SMAppService.mainApp.status == .enabled
-        }
     }
 }
 
@@ -182,6 +196,7 @@ private let rateFormatter: ByteCountFormatter = {
     let formatter = ByteCountFormatter()
     formatter.countStyle = .binary
     formatter.allowsNonnumericFormatting = false // "0 KB", not "Zero KB"
+    formatter.allowedUnits = [.useKB, .useMB, .useGB]
     return formatter
 }()
 

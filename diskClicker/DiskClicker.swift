@@ -77,6 +77,9 @@ final class DiskClicker: ObservableObject {
 
     static let historyLength = 120 // 30 s at 4 snapshots/s
 
+    /// One per app: the menu bar panel and the welcome window share it.
+    static let shared = DiskClicker()
+
     private let defaults = UserDefaults.standard
     private let player = ClickPlayer()
     private let settingsLock: OSAllocatedUnfairLock<ClickSettings>
