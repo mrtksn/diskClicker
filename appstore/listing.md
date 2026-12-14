@@ -74,9 +74,13 @@ The app uses no encryption. `ITSAppUsesNonExemptEncryption` is already set to NO
 
 Disk Clicker is a menu-bar app with no Dock icon. On first launch a welcome window explains it; afterwards, click the drive icon in the menu bar to open the settings panel.
 
+The default volume is deliberately low (15%). Raise the volume slider in the panel first.
+
 To hear it working:
 1. In the panel, choose "Always". Any disk activity now produces clicks.
-2. To test the default "Auto" mode, choose "Auto" and create sustained disk activity, for example by duplicating a large file (1 GB or more) in Finder. After about 2 seconds it starts clicking quietly and gets louder. Short, everyday activity does not trigger it.
+2. The default "Auto" mode only reacts to sustained heavy activity (above 32 MB/s for about 2 seconds), so everyday use stays silent. To test it quickly, choose "Auto", drag the "Starts after sustained I/O" slider all the way left (0.25 MB/s), then copy a large folder to an external drive, or run in Terminal:
+   `dd if=/dev/zero of=~/Desktop/dc-test bs=1m count=4000 && rm ~/Desktop/dc-test`
+   It starts clicking quietly and gets louder over about 20 seconds. (Duplicating a file in Finder isn't a good test: APFS clones it instantly without writing data.)
 
 The app reads aggregate disk statistics from IOKit (IOBlockStorageDriver "Statistics"). It doesn't access files, the network or any user data. Sound is synthesized locally with AVAudioEngine.
 

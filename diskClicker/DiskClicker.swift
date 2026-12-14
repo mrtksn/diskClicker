@@ -91,9 +91,9 @@ final class DiskClicker: ObservableObject {
     init() {
         defaults.register(defaults: [
             Keys.mode: ClickMode.auto.rawValue,
-            Keys.volume: 0.5,
-            Keys.threshold: 1.0,
-            Keys.rampUp: 10.0,
+            Keys.volume: 0.15,
+            Keys.threshold: 32.0,   // MB/s: above typical background activity
+            Keys.rampUp: 20.0,
         ])
         mode = ClickMode(rawValue: defaults.string(forKey: Keys.mode) ?? "") ?? .auto
         volume = defaults.double(forKey: Keys.volume)
