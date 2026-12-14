@@ -25,11 +25,11 @@ It's also fun.
 | | Mac App Store | Direct download |
 |---|---|---|
 | Clicking, all three modes | ✓ | ✓ |
-| Shows which apps are writing right now | Opens Activity Monitor | ✓ Listed in the panel |
+| Shows which apps used the disk most | Opens Activity Monitor | ✓ Listed in the panel |
 | App Sandbox | Yes | No |
 | Updates | Automatic, through the App Store | Download new releases from GitHub |
 
-Apple requires Mac App Store apps to run in the App Sandbox, and a sandboxed app can't see other processes. So the App Store version has a button that opens Activity Monitor, where you sort the **Disk** tab by **Bytes Written**. The direct download version runs outside the sandbox and lists the top writers itself.
+Apple requires Mac App Store apps to run in the App Sandbox, and a sandboxed app can't see other processes. So the App Store version has a button that opens Activity Monitor, where you sort the **Disk** tab by **Bytes Written**. The direct download version runs outside the sandbox and lists the apps that read and wrote the most over the last 30 seconds itself.
 
 Both are built from the same code: the app checks at runtime whether it's sandboxed. The direct version can see every app and background process running under your account. System services that run as root (some Spotlight and Time Machine parts, for example) stay hidden; Activity Monitor shows those.
 
@@ -37,7 +37,7 @@ Both are built from the same code: the app checks at runtime whether it's sandbo
 
 - Disk activity comes from the kernel's block-storage counters (the same numbers Activity Monitor shows), polled 20 times a second.
 - Clicks are synthesized live, with no audio files. Each one is a short strike on a set of resonances shared by the whole "drive", with variations: single track steps, two-tick seeks, longer seeks and occasional quick runs. More I/O means more clicks.
-- In the direct download version, the "Writing now" list comes from the per-process disk counters the kernel keeps, sampled once a second and only while the panel is open. Helper processes are grouped under their app, so Chrome's helpers count as Chrome.
+- In the direct download version, the "Most disk use" list comes from the per-process disk counters the kernel keeps, sampled once a second and totalled over the same 30 seconds the graph shows, ranked by bytes read plus written. Helper processes are grouped under their app, so Chrome's helpers count as Chrome.
 - Needs no special permissions and uses about 1% CPU.
 
 ## Build

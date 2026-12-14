@@ -58,11 +58,11 @@ struct ContentView: View {
         .frame(width: 320)
         .onAppear {
             clicker.isPanelVisible = true
-            processes.start()
+            processes.isPanelVisible = true
         }
         .onDisappear {
             clicker.isPanelVisible = false
-            processes.stop()
+            processes.isPanelVisible = false
         }
     }
 
@@ -144,23 +144,19 @@ struct ContentView: View {
         if ProcessActivity.isAvailable {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Writing now")
+                    Text("Most disk use, last \(ProcessActivityMonitor.windowSeconds) s")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     Spacer()
                     activityMonitorButton
                 }
-                if processes.isWarmingUp {
-                    Text("Measuring…")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                } else if processes.topWriters.isEmpty {
-                    Text("Nothing is writing much.")
+                if processes.topProcesses.isEmpty {
+                    Text(processes.coveredSeconds == 0 ? "Measuring…" : "No app used more than 1 MB.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(processes.topWriters) { writer in
-                        WriterRow(writer: writer)
+                    ForEach(processes.topProcesses) { usage in
+                        ProcessUsageRow(usage: usage)
                     }
                 }
             }
@@ -192,21 +188,21 @@ struct ContentView: View {
 
 }
 
-struct WriterRow: View {
-    let writer: ProcessWriter
+struct ProcessUsageRow: View {
+    let usage: ProcessUsage
 
     var body: some View {
         HStack(spacing: 6) {
-            if let icon = writer.icon {
+            if let icon = usage.icon {
                 Image(nsImage: icon)
                     .resizable()
                     .frame(width: 16, height: 16)
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(writer.name)
+                Text(usage.name)
                     .lineLimit(1)
-                if !writer.detail.isEmpty {
-                    Text(writer.detail)
+                if !usage.detail.isEmpty {
+                    Text(usage.detail)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -214,12 +210,17 @@ struct WriterRow: View {
                 }
             }
             Spacer(minLength: 8)
-            Text(formatRate(writer.writeRate))
-                .monospacedDigit()
-                .foregroundStyle(.orange)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text("↑ " + formatBytes(usage.bytesWritten))
+                    .foregroundStyle(.orange)
+                Text("↓ " + formatBytes(usage.bytesRead))
+                    .foregroundStyle(.blue)
+                    .font(.caption)
+            }
+            .monospacedDigit()
         }
         .font(.callout)
-        .help("Reading \(formatRate(writer.readRate)), writing \(formatRate(writer.writeRate))")
+        .help("Last \(ProcessActivityMonitor.windowSeconds) s: wrote \(formatBytes(usage.bytesWritten)), read \(formatBytes(usage.bytesRead))")
     }
 }
 
@@ -287,6 +288,10 @@ private let rateFormatter: ByteCountFormatter = {
 
 private func formatRate(_ bytesPerSecond: Double) -> String {
     rateFormatter.string(fromByteCount: Int64(bytesPerSecond)) + "/s"
+}
+
+private func formatBytes(_ bytes: UInt64) -> String {
+    rateFormatter.string(fromByteCount: Int64(clamping: bytes))
 }
 
 private func formatThreshold(_ mbps: Double) -> String {

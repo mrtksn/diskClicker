@@ -21,7 +21,7 @@ In Auto mode that's normal while your disk is idle. Default settings react only 
 
 **It clicks and I don't know why.**
 Something is reading or writing a lot. Open the panel:
-- In the **direct download** version, "Writing now" lists the apps writing the most right now.
+- In the **direct download** version, "Most disk use" lists the apps that read and wrote the most in the last 30 seconds.
 - In the **Mac App Store** version, click **Activity Monitor**, choose its **Disk** tab and sort by **Bytes Written** (or **Bytes Read**).
 
 **Why doesn't the App Store version list the apps itself?**

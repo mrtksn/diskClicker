@@ -113,6 +113,7 @@ final class DiskClicker: ObservableObject {
 
         settingsChanged()
         monitor.start()
+        ProcessActivityMonitor.shared.start()
     }
 
     private func settingsChanged() {
