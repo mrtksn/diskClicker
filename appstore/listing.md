@@ -1,19 +1,23 @@
 # App Store submission: Disk Clicker 1.0
 
-Everything to paste into App Store Connect. Character limits are Apple's.
+What's entered in App Store Connect. Character limits are Apple's.
+
+ASO notes: the name and subtitle carry the most search weight, and Apple indexes every word in them, so the keyword field deliberately avoids repeating disk, clicker, ssd, monitor, hear, runaway, drive and writes.
 
 ## App information
 
 | Field | Value |
 |---|---|
-| Name (30) | Disk Clicker |
-| Subtitle (30) | Hear runaway disk writes |
+| Name (30) | Disk Clicker: SSD Monitor |
+| Subtitle (30) | Hear runaway drive writes |
 | Bundle ID | com.appwared.diskClicker |
-| SKU | diskclicker-mac |
+| SKU | com.appwared.diskClicker |
 | Primary category | Utilities |
 | Secondary category | (none) |
 | Content rights | Does not contain third-party content |
-| Age rating | Answer "None" to every question → 4+ |
+| Age rating | 4+ (every question answered No / None) |
+| Price | $4.99 (USD base, Apple-equalized elsewhere) |
+| Availability | 174 countries: all except China mainland, which needs extra compliance filings |
 | Copyright | 2026 Mertol Kasanan |
 | Support URL | https://github.com/mrtksn/diskClicker/blob/main/docs/support.md |
 | Marketing URL | https://github.com/mrtksn/diskClicker |
@@ -21,37 +25,41 @@ Everything to paste into App Store Connect. Character limits are Apple's.
 
 ## Promotional text (170)
 
-SSDs are silent, so runaway disk writes go unnoticed. Disk Clicker brings back the hard-drive click, so you hear when something is hammering your disk.
+Your SSD is silent, so runaway disk writes go unnoticed. Disk Clicker brings back the hard-drive click, so you hear it when something starts wearing out your SSD.
 
 ## Description (4000)
 
-Hard drives used to warn you. When a process went wild, the drive chattered and you noticed. SSDs are silent, so a logging loop, a stuck sync, an app rewriting its cache over and over, or heavy swapping can run for hours without you knowing.
+Your SSD is silent, so you never hear it when an app starts hammering it. Disk Clicker brings back the clicking of an old hard drive, so runaway disk writes can't go unnoticed.
 
-That matters: an SSD can only be written a limited amount before it wears out, and on most Macs it can't be replaced. Disk Clicker gives your SSD back its voice, so you hear trouble early.
+WHY IT MATTERS
+A logging loop, a stuck sync, an app rewriting its cache over and over, heavy swapping: on a silent SSD these can run for hours or days. Every SSD can only be written a limited amount before it wears out, and on most modern Macs the SSD is built in and can't be replaced. Hearing the problem early is the easiest way to catch it.
 
 AUTO MODE: A WATCHDOG YOU CAN HEAR
-• Stays silent for the short bursts of disk activity macOS makes all the time.
-• When the disk stays busy, it starts clicking softly and gets louder the longer the activity lasts.
+• Stays quiet for the everyday bursts of disk activity macOS makes all the time.
+• When reading or writing stays heavy, it starts clicking softly and gets louder the longer it lasts.
 • Fades out as soon as things calm down.
-• Choose how much activity counts as busy, and how fast it gets loud.
+• Adjustable: choose how much activity counts as heavy, and how fast it gets loud.
 
-ALSO
-• Always mode: a click for every disk access, for the full retro experience.
-• Silent mode: switch it off without quitting.
-• Realistic, varied clicks, synthesized live: track steps, seeks and quick head runs, never a repeating sample.
-• Live read and write speeds and a 30-second activity graph in the menu bar.
+FIND THE CULPRIT
+Hear clicking you can't explain? Open Activity Monitor, choose the Disk tab and sort by Bytes Written.
+
+ALSO INCLUDED
+• Always mode: a click for every disk access, for the full retro hard-drive experience.
+• Silent mode: pause the sound without quitting.
+• Realistic, varied HDD sounds synthesized live: track steps, seeks and quick head movements, never a looping sample.
+• Live read and write speeds and a 30-second activity graph, right in the menu bar.
 • Optional launch at login.
 
-LIGHT AND PRIVATE
-• Lives in your menu bar, with no Dock icon.
+LIGHTWEIGHT AND PRIVATE
+• Lives in the menu bar, with no Dock icon.
 • Uses about 1% CPU.
-• Reads only the system's total disk counters. No network access, no data collection.
+• Reads only the system's total disk counters. No network access, no data collection, no account.
 
-Hear clicking you can't explain? Open Activity Monitor, choose the Disk tab and sort by Bytes Written to find the culprit.
+Works with every drive connected to your Mac: internal SSD, external SSD or NVMe, and even a real hard drive.
 
 ## Keywords (100)
 
-ssd,hdd,disk,click,sound,write,activity,monitor,io,wear,drive,health,watchdog,menu bar,storage
+hdd,hard,sound,click,alarm,alert,activity,io,read,storage,health,wear,nvme,usage,watchdog,menubar
 
 ## What's New (version 1.0)
 
