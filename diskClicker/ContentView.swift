@@ -124,10 +124,10 @@ struct ContentView: View {
     private var activity: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Label(formatRate(clicker.readRate), systemImage: "arrow.down.circle")
+                Label(formatRate(clicker.readRate), systemImage: "arrow.up.circle")
                     .foregroundStyle(.green)
                 Spacer()
-                Label(formatRate(clicker.writeRate), systemImage: "arrow.up.circle")
+                Label(formatRate(clicker.writeRate), systemImage: "arrow.down.circle")
                     .foregroundStyle(.orange)
             }
             .font(.callout.monospacedDigit())
@@ -193,6 +193,7 @@ struct ProcessUsageRow: View {
 
     var body: some View {
         HStack(spacing: 6) {
+            ActivityDots(reading: usage.readingNow, writing: usage.writingNow)
             if let icon = usage.icon {
                 Image(nsImage: icon)
                     .resizable()
@@ -211,9 +212,9 @@ struct ProcessUsageRow: View {
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 0) {
-                Text("↑ " + formatBytes(usage.bytesWritten))
+                Text("↓ " + formatBytes(usage.bytesWritten))
                     .foregroundStyle(.orange)
-                Text("↓ " + formatBytes(usage.bytesRead))
+                Text("↑ " + formatBytes(usage.bytesRead))
                     .foregroundStyle(.green)
                     .font(.caption)
             }
@@ -221,6 +222,30 @@ struct ProcessUsageRow: View {
         }
         .font(.callout)
         .help("Last \(ProcessActivityMonitor.windowSeconds) s: wrote \(formatBytes(usage.bytesWritten)), read \(formatBytes(usage.bytesRead))")
+    }
+}
+
+/// Two lights to the left of each app: green while it's reading, orange
+/// while it's writing, in the last second. They fade out when it stops.
+struct ActivityDots: View {
+    let reading: Bool
+    let writing: Bool
+
+    var body: some View {
+        VStack(spacing: 3) {
+            dot(lit: reading, color: .green)
+            dot(lit: writing, color: .orange)
+        }
+        .accessibilityElement()
+        .accessibilityLabel(reading && writing ? "Reading and writing" : reading ? "Reading" : writing ? "Writing" : "Idle")
+    }
+
+    private func dot(lit: Bool, color: Color) -> some View {
+        Circle()
+            .fill(lit ? color : Color.secondary.opacity(0.2))
+            .frame(width: 5, height: 5)
+            .shadow(color: lit ? color.opacity(0.8) : .clear, radius: 2)
+            .animation(lit ? .easeIn(duration: 0.1) : .easeOut(duration: 0.6), value: lit)
     }
 }
 

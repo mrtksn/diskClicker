@@ -18,12 +18,14 @@ struct ProcessUsage: Identifiable, Equatable {
     let detail: String        // which processes make up the group
     let bytesRead: UInt64     // over the window
     let bytesWritten: UInt64
+    let readingNow: Bool      // moved data in the latest one-second sample
+    let writingNow: Bool
     let icon: NSImage?
 
     var total: UInt64 { bytesRead + bytesWritten }
 
     static func == (a: ProcessUsage, b: ProcessUsage) -> Bool {
-        a.id == b.id && a.bytesRead == b.bytesRead && a.bytesWritten == b.bytesWritten && a.detail == b.detail
+        a.id == b.id && a.readingNow == b.readingNow && a.writingNow == b.writingNow && a.bytesRead == b.bytesRead && a.bytesWritten == b.bytesWritten && a.detail == b.detail
     }
 }
 
@@ -106,8 +108,11 @@ final class ProcessActivityMonitor: ObservableObject {
                 let detail = members.count <= 1 && members.first == info.name
                     ? ""
                     : members.prefix(3).joined(separator: ", ") + (members.count > 3 ? " +\(members.count - 3)" : "")
+                let now = buckets.last?[key]
                 return ProcessUsage(id: key, name: info.name, detail: detail,
                                     bytesRead: usage.read, bytesWritten: usage.written,
+                                    readingNow: (now?.read ?? 0) > 0,
+                                    writingNow: (now?.written ?? 0) > 0,
                                     icon: icon(key: key, path: info.iconPath))
             }
         if list != topProcesses { topProcesses = list }
