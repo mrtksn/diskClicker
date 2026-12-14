@@ -33,3 +33,8 @@ Requires macOS 15.2 or later and Xcode.
 1. Open `diskClicker.xcodeproj`.
 2. Choose your own team under *Signing & Capabilities*.
 3. Run. A drive icon appears in the menu bar. There's no Dock icon.
+
+## Support and privacy
+
+- [Support and FAQ](docs/support.md)
+- [Privacy policy](docs/privacy.md): Disk Clicker collects no data and makes no network connections.

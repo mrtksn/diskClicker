@@ -15,7 +15,7 @@ Everything to paste into App Store Connect. Character limits are Apple's.
 | Content rights | Does not contain third-party content |
 | Age rating | Answer "None" to every question → 4+ |
 | Copyright | 2026 Mertol Kasanan |
-| Support URL | https://github.com/mrtksn/diskClicker/issues |
+| Support URL | https://github.com/mrtksn/diskClicker/blob/main/docs/support.md |
 | Marketing URL | https://github.com/mrtksn/diskClicker |
 | Privacy Policy URL | https://github.com/mrtksn/diskClicker/blob/main/docs/privacy.md |
 
